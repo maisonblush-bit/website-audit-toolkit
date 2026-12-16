@@ -1,14 +1,14 @@
 # Website Audit Toolkit
 
-A free, local-first website checker that creates a PDF report for basic on-page SEO and link issues.
+A free, local-first website checker that creates a PDF report for basic on-page SEO and internal-link issues.
 
 ## Current MVP
 
 - Checks page titles and meta descriptions.
-- Finds images missing alternative text.
-- Checks internal links for HTTP errors.
-- Crawls up to a configurable number of pages on the same website.
-- Exports a PDF summary.
+- Counts images missing alternative text.
+- Checks a capped sample of internal links for HTTP errors.
+- Crawls up to 30 HTML pages on the starting hostname.
+- Exports a PDF summary and page details.
 
 This is an early testing tool, not a replacement for professional SEO software. It does not guarantee search rankings or diagnose every technical SEO issue.
 
@@ -16,7 +16,7 @@ This is an early testing tool, not a replacement for professional SEO software. 
 
 - Python 3.10+
 - Internet connection
-- The packages in `requirements.txt`
+- Packages listed in `requirements.txt`
 
 ## Run
 
@@ -25,29 +25,31 @@ python -m pip install -r requirements.txt
 python audit.py https://example.com
 ```
 
-Optional page limit:
+Optional limits:
 
 ```bash
-python audit.py https://example.com --max-pages 10
+python audit.py https://example.com --max-pages 10 --max-links 100
 ```
 
-The PDF is saved in the current folder.
+The PDF is saved in the current folder by default. Change the path with `--output report.pdf`.
+
+## Tests
+
+Run the automated tests with:
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Safety and scope
 
-- Only HTTP and HTTPS websites are accepted.
-- Local, private, and reserved IP addresses are blocked.
-- Crawling is restricted to the starting hostname.
-- Redirect destinations are revalidated.
-- The crawler uses a small delay and a page limit.
-- Ask for permission before auditing a website you do not own or manage.
-
-## Roadmap
-
-1. Improve crawl coverage and error handling.
-2. Add a simple browser interface.
-3. Add accessibility and performance checks.
-4. Test with volunteer website owners before considering paid features.
+- Use only on websites you own or have permission to test.
+- Only HTTP and HTTPS URLs are accepted.
+- Local, private, and reserved IP addresses are rejected during URL validation and redirect handling.
+- Crawling stays on the starting hostname.
+- Redirects are followed manually and each destination is revalidated.
+- Responses are limited to 2 MB each; link checks are capped at 100 by default.
+- This is a local CLI tool, not a public scanning service. DNS is resolved for validation separately from the HTTP connection, so this version does not provide a complete defence against DNS rebinding. Do not expose it as an unrestricted public URL-scanning endpoint.
 
 ## License
 
